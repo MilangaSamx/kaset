@@ -1,16 +1,18 @@
 import SwiftUI
 
 struct PlayerBar: View {
+    var isMicro = false
+
     @Environment(PlayerService.self) private var playerService
     @State private var settings = SettingsManager.shared
 
     var body: some View {
         CompatGlassContainer(spacing: 0) {
             GeometryReader { proxy in
-                let isCompact = proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint
+                let isCompact = !self.isMicro && proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint
                 HStack(spacing: 10) {
-                    PlayerBarNowPlaying(isCompact: isCompact)
-                        .frame(width: isCompact ? 152 : 234, height: 52)
+                    PlayerBarNowPlaying(isCompact: isCompact, detailsWidth: self.isMicro ? 76 : 110)
+                        .frame(width: self.isMicro ? 204 : (isCompact ? 152 : 234), height: 52)
                     PlayerBarTransport()
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
@@ -23,12 +25,15 @@ struct PlayerBar: View {
             .deepColorText()
             .compatGlass(interactive: true, in: .capsule)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, self.isMicro ? 8 : 16)
+        .padding(.top, self.isMicro ? 8 : 0)
         .padding(.bottom, 8)
         .background(alignment: .bottom) {
-            PlayerBarUnderlay()
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            if !self.isMicro {
+                PlayerBarUnderlay()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
         }
         .background {
             if !self.visibleOptions.contains(.video) {

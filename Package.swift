@@ -35,12 +35,12 @@ let package = Package(
             ],
             exclude: [
                 "Resources/AppIcon.icon",
+                "Resources/Assets.xcassets",
                 "Resources/kaset.icns",
                 "Resources/Localizable.xcstrings",
                 "Resources/AppShortcuts.xcstrings",
             ],
             resources: [
-                .process("Resources/Assets.xcassets"),
                 .process("Resources/ar.lproj"),
                 .process("Resources/de.lproj"),
                 .process("Resources/en.lproj"),

@@ -30,6 +30,35 @@ struct PlayerPresentationTests {
         #expect(player.miniPlayerPanel == .compact)
     }
 
+    @Test("Micro player switches from the main window and restores it on toggle")
+    func microPlayerRestoresMainWindow() {
+        let player = PlayerService()
+        player.presentation.openMicroPlayer()
+        #expect(player.isMiniPlayerVisible)
+        #expect(player.miniPlayerPanel == .micro)
+        #expect(player.miniPlayerMode == .switchFromMainWindow)
+
+        #expect(player.presentation.toggleMicroPlayer())
+        #expect(!player.isMiniPlayerVisible)
+        #expect(player.presentation.consumeMiniPlayerMainWindowRestoreRequest())
+    }
+
+    @Test("Switching from micro to mini restores the previous mini panel")
+    func microToMiniRestoresPanel() {
+        let player = PlayerService()
+        player.miniPlayerPanel = .lyrics
+        player.presentation.openMicroPlayer()
+        #expect(player.miniPlayerPanel == .micro)
+
+        player.presentation.openMiniPlayer(mode: .switchFromMainWindow)
+        #expect(player.isMiniPlayerVisible)
+        #expect(player.miniPlayerPanel == .lyrics)
+
+        player.presentation.openMicroPlayer()
+        player.presentation.toggleMiniPlayerPanel()
+        #expect(player.miniPlayerPanel == .lyrics)
+    }
+
     @Test("Artist navigation requests are consumed once")
     func artistNavigation() throws {
         let player = PlayerService()

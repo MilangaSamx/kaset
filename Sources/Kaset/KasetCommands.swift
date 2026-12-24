@@ -47,13 +47,19 @@ struct KasetCommands: Commands {
         CommandGroup(after: .windowArrangement) {
             if self.music {
                 Button(String(localized: "Switch to Mini Player")) {
-                    if self.player.isMiniPlayerVisible, self.player.miniPlayerMode == .switchFromMainWindow {
+                    if self.player.isMiniPlayerVisible, self.player.miniPlayerMode == .switchFromMainWindow,
+                       self.player.miniPlayerPanel != .micro
+                    {
                         _ = self.player.presentation.closeMiniPlayer()
                     } else {
                         self.player.presentation.openMiniPlayer(mode: .switchFromMainWindow)
                     }
                 }
                 .keyboardShortcut("m", modifiers: [.command, .shift])
+                Button(String(localized: "Switch to Micro Player")) {
+                    _ = self.player.presentation.toggleMicroPlayer()
+                }
+                .keyboardShortcut("m", modifiers: [.command, .option])
                 Divider()
             }
             Button(String(localized: "Kaset"), action: self.showMainWindow)

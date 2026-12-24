@@ -165,8 +165,8 @@ generate_app_intents_metadata() {
   local xcode_build
 
   if ! xcrun --find appintentsmetadataprocessor &>/dev/null; then
-    echo "ERROR: appintentsmetadataprocessor not found. Select a full Xcode with xcode-select." >&2
-    exit 1
+    echo "WARN: appintentsmetadataprocessor not found (Command Line Tools only). Skipping App Intents metadata; Siri shortcuts will not register in this build."
+    return 0
   fi
 
   const_dir="$(arch_staging_dir "$arch")/const-values"
@@ -490,9 +490,13 @@ fi
 echo "🎯 Extracting App Intents metadata..."
 generate_app_intents_metadata
 
-echo "  → Compiling App Shortcuts phrase catalog: $(basename "$APP_SHORTCUTS_CATALOG")"
-xcrun xcstringstool compile "$APP_SHORTCUTS_CATALOG" \
-  --output-directory "$APP_BUNDLE/Contents/Resources"
+if xcrun --find xcstringstool &>/dev/null; then
+  echo "  → Compiling App Shortcuts phrase catalog: $(basename "$APP_SHORTCUTS_CATALOG")"
+  xcrun xcstringstool compile "$APP_SHORTCUTS_CATALOG" \
+    --output-directory "$APP_BUNDLE/Contents/Resources"
+else
+  echo "WARN: xcstringstool not found (Command Line Tools only). Skipping App Shortcuts phrase catalog."
+fi
 
 
 ICON_SOURCE="$ROOT/Sources/Kaset/Resources/AppIcon.icon"
@@ -584,14 +588,14 @@ if [[ ${#SWIFTPM_BUNDLES[@]} -gt 0 ]]; then
     bundle_dest="$APP_BUNDLE/Contents/Resources/$bundle_name"
     echo "  → Copying resource bundle: $bundle_name"
     cp -R "$bundle" "$APP_BUNDLE/Contents/Resources/"
-    if [[ -d "$bundle_dest/Assets.xcassets" ]] && command -v actool &>/dev/null; then
+    if [[ -d "$bundle_dest/Assets.xcassets" ]] && xcrun actool --version &>/dev/null; then
       echo "    ↳ Compiling bundle asset catalog"
       compile_asset_catalog "$bundle_dest/Assets.xcassets" "$bundle_dest"
     fi
   done
 
   SOURCE_LOCALIZATION_CATALOG="$ROOT/Sources/Kaset/Resources/Localizable.xcstrings"
-  if [[ -f "$SOURCE_LOCALIZATION_CATALOG" ]]; then
+  if [[ -f "$SOURCE_LOCALIZATION_CATALOG" ]] && xcrun --find xcstringstool &>/dev/null; then
     echo "  → Compiling app localization catalog: $(basename "$SOURCE_LOCALIZATION_CATALOG")"
     xcrun xcstringstool compile "$SOURCE_LOCALIZATION_CATALOG" \
       --output-directory "$APP_BUNDLE/Contents/Resources"
@@ -608,7 +612,7 @@ if [[ ${#SWIFTPM_BUNDLES[@]} -gt 0 ]]; then
     LOCALIZATION_CATALOGS+=("$bundle"/*.xcstrings)
     shopt -u nullglob
 
-    if [[ ${#LOCALIZATION_CATALOGS[@]} -eq 0 ]]; then
+    if [[ ${#LOCALIZATION_CATALOGS[@]} -eq 0 ]] || ! xcrun --find xcstringstool &>/dev/null; then
       continue
     fi
 

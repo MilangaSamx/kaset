@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PlayerBarNowPlaying: View {
     let isCompact: Bool
+    var detailsWidth: CGFloat = 110
 
     @Environment(AuthService.self) private var authService
     @Environment(PlayerService.self) private var playerService
@@ -28,7 +29,7 @@ struct PlayerBarNowPlaying: View {
                 }
                 .disabled(self.track == nil)
             } else {
-                self.details.frame(width: 110, alignment: .leading)
+                self.details.frame(width: self.detailsWidth, alignment: .leading)
             }
             self.ratingButtons
         }

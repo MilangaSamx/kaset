@@ -11,11 +11,13 @@ final class PlayerPresentation {
         case compact
         case expanded
         case lyrics
+        case micro
     }
 
     static let videoWindowGracePeriod: Duration = .seconds(3)
 
     private unowned let player: PlayerService
+    private var panelBeforeMicro: MiniPlayerPanel = .compact
     private var restoreMainWindowRequested = false
     private var videoWindowOpenedAt: ContinuousClock.Instant?
 
@@ -24,10 +26,33 @@ final class PlayerPresentation {
     }
 
     func openMiniPlayer(mode: MiniPlayerMode = .auxiliary) {
+        if self.player.miniPlayerPanel == .micro {
+            self.player.miniPlayerPanel = self.panelBeforeMicro
+        }
         self.player.miniPlayerMode = mode
         self.player.isMiniPlayerVisible = true
         self.player.shouldRestoreMainWindowWhenMiniPlayerCloses = mode == .switchFromMainWindow
         self.restoreMainWindowRequested = false
+    }
+
+    func openMicroPlayer() {
+        if self.player.miniPlayerPanel != .micro {
+            self.panelBeforeMicro = self.player.miniPlayerPanel
+        }
+        self.player.miniPlayerPanel = .micro
+        self.player.miniPlayerMode = .switchFromMainWindow
+        self.player.isMiniPlayerVisible = true
+        self.player.shouldRestoreMainWindowWhenMiniPlayerCloses = true
+        self.restoreMainWindowRequested = false
+    }
+
+    @discardableResult
+    func toggleMicroPlayer() -> Bool {
+        guard self.player.isMiniPlayerVisible, self.player.miniPlayerPanel == .micro else {
+            self.openMicroPlayer()
+            return false
+        }
+        return self.closeMiniPlayer()
     }
 
     @discardableResult
@@ -60,7 +85,11 @@ final class PlayerPresentation {
     }
 
     func toggleMiniPlayerPanel() {
-        self.player.miniPlayerPanel = self.player.miniPlayerPanel == .expanded ? .compact : .expanded
+        self.player.miniPlayerPanel = switch self.player.miniPlayerPanel {
+        case .expanded: .compact
+        case .micro: self.panelBeforeMicro
+        case .compact, .lyrics: .expanded
+        }
     }
 
     func toggleQueueDisplayMode() {

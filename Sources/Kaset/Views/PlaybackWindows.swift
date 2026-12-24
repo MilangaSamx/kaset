@@ -55,6 +55,9 @@ struct PlaybackWindows: ViewModifier {
                 self.player.showQueue = false
             }
             .onChange(of: self.settings.appExperience) { self.experienceChanged($1) }
+            .onChange(of: self.player.showLyrics) { self.microPlayerMainWindowContentChanged($1) }
+            .onChange(of: self.player.showQueue) { self.microPlayerMainWindowContentChanged($1) }
+            .onChange(of: self.player.showFullScreenPlayer) { self.microPlayerMainWindowContentChanged($1) }
             .onChange(of: self.player.isMiniPlayerVisible) { self.miniPlayerVisibilityChanged($1) }
             .onChange(of: self.player.miniPlayerPanel) { MiniPlayerWindowController.shared.syncWindowState() }
             .onChange(of: self.settings.keepMiniPlayerOnTop) { MiniPlayerWindowController.shared.syncWindowState() }
@@ -82,6 +85,11 @@ struct PlaybackWindows: ViewModifier {
             AppIntentsBridge.shared.updateLibrary(.empty)
         }
         EqualizerService.shared.syncForAppExperience()
+    }
+
+    private func microPlayerMainWindowContentChanged(_ isShowing: Bool) {
+        guard isShowing, self.player.isMiniPlayerVisible, self.player.miniPlayerPanel == .micro else { return }
+        _ = self.player.presentation.closeMiniPlayer()
     }
 
     private func miniPlayerVisibilityChanged(_ isVisible: Bool) {

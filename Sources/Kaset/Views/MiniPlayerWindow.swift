@@ -13,10 +13,17 @@ struct MiniPlayerWindow: View {
     @State private var isHovering = false
 
     var body: some View {
-        ZStack(alignment: .top) {
-            MiniPlayerSurface(isExpanded: self.panel == .expanded).overlay { WindowDragHandle() }
-            self.panelBody
-            self.hoverChrome
+        Group {
+            if self.panel == .micro {
+                PlayerBar(isMicro: true)
+                    .frame(width: MiniPlayerWindowController.size(for: .micro).width)
+            } else {
+                ZStack(alignment: .top) {
+                    MiniPlayerSurface(isExpanded: self.panel == .expanded).overlay { WindowDragHandle() }
+                    self.panelBody
+                    self.hoverChrome
+                }
+            }
         }
         .background(alignment: .bottomTrailing) {
             if self.playerService.shouldHostPlaybackInMiniPlayer {
@@ -51,6 +58,8 @@ struct MiniPlayerWindow: View {
     @ViewBuilder
     private func panelContent(for panel: PlayerService.MiniPlayerPanel) -> some View {
         switch panel {
+        case .micro:
+            PlayerBar(isMicro: true)
         case .compact:
             self.header
         case .expanded:

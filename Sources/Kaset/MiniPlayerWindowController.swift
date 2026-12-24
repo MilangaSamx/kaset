@@ -65,14 +65,19 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
     func syncWindowState(animated: Bool = true) {
         guard let window, let panel = self.playerService?.miniPlayerPanel else { return }
         window.level = SettingsManager.shared.keepMiniPlayerOnTop ? .floating : .normal
-        window.contentMinSize = Self.size(for: .compact)
-        window.contentMaxSize = Self.size(for: .lyrics)
+        window.title = panel == .micro ? "Micro Player" : "Mini Player"
+        window.contentMinSize = panel == .micro ? Self.size(for: .micro) : Self.size(for: .compact)
+        window.contentMaxSize = panel == .micro ? Self.size(for: .micro) : Self.size(for: .lyrics)
         window.minSize = window.contentMinSize
         window.maxSize = window.contentMaxSize
         var frame = self.animationTargetFrame ?? window.frame
         let size = Self.size(for: panel)
         frame.origin.y += frame.height - size.height
         frame.size = size
+        if let visibleFrame = (window.screen ?? NSScreen.main)?.visibleFrame {
+            frame.origin.x = min(max(frame.origin.x, visibleFrame.minX), max(visibleFrame.minX, visibleFrame.maxX - frame.width))
+            frame.origin.y = min(max(frame.origin.y, visibleFrame.minY), max(visibleFrame.minY, visibleFrame.maxY - frame.height))
+        }
         guard animated else {
             self.animationTargetFrame = nil
             Self.setFrameImmediately(frame, on: window)
@@ -147,6 +152,7 @@ final class MiniPlayerWindowController: NSObject, NSWindowDelegate {
         case .compact: NSSize(width: 320, height: 184)
         case .expanded: NSSize(width: 320, height: 320)
         case .lyrics: NSSize(width: 320, height: 500)
+        case .micro: NSSize(width: 640, height: 68)
         }
     }
 
